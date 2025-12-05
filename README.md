@@ -7,4 +7,4 @@ screenshot of few pages are given below.
 
 1. login interface
 
-   <img width="615" height="708" alt="image" src="https://github.com/user-attachments/assets/2aa63cb9-2617-4e4b-ae03-df5e2d17c227" />
+   <img width="200" height="300" alt="image" src="https://github.com/user-attachments/assets/2aa63cb9-2617-4e4b-ae03-df5e2d17c227" />
