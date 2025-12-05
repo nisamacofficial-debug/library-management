@@ -1,0 +1,120 @@
+{% extends "accounts/base_sidebar.html" %}
+{% block page_title %}Reviews{% endblock %}
+
+{% block page_body %}
+
+<style>
+  .page-header {
+    margin-bottom:18px;
+  }
+  .page-header h2 {
+    margin:0;
+    font-size:24px;
+  }
+  .page-header p {
+    margin:4px 0 0;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  .book-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:18px;
+  }
+
+  .book-card {
+    background:white;
+    border-radius:14px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    padding:12px;
+    cursor:pointer;
+    transition:transform 0.18s ease, box-shadow 0.18s ease;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .book-card:hover {
+    transform:translateY(-4px);
+    box-shadow:0 10px 26px rgba(0,0,0,0.12);
+  }
+
+  .book-cover {
+    width:100%;
+    height:220px;
+    border-radius:10px;
+    object-fit:cover;
+    background:#f3f4f6;
+    margin-bottom:10px;
+  }
+
+  .book-title {
+    font-size:15px;
+    font-weight:700;
+    margin-bottom:2px;
+  }
+
+  .book-meta {
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .book-footer {
+    margin-top:8px;
+    font-size:12px;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .book-footer .chip {
+    padding:3px 8px;
+    border-radius:999px;
+    background:rgba(255,138,0,0.09);
+    color:#8a4b00;
+    font-weight:600;
+    font-size:11px;
+  }
+
+  a.book-link {
+    text-decoration:none;
+    color:inherit;
+  }
+</style>
+
+<div class="page-header">
+  <h2>Book Reviews</h2>
+  <p>Select a book to view and manage reviews.</p>
+</div>
+
+<div class="book-grid">
+  {% for book in books %}
+    <a href="{% url 'book_reviews' book.id %}" class="book-link">
+      <div class="book-card">
+{% if book.cover_image %}
+  <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-cover">
+{% else %}
+  <div class="book-cover" style="display:flex;align-items:center;justify-content:center;font-size:40px;">
+    📚
+  </div>
+{% endif %}
+
+        <div class="book-title">{{ book.title }}</div>
+        <div class="book-meta">
+          {{ book.author }}{% if book.author and book.language %} • {% endif %}{{ book.language }}
+        </div>
+
+        <div class="book-footer">
+          <span class="chip">
+            {{ book.reviews.count }} review{{ book.reviews.count|pluralize }}
+          </span>
+        </div>
+      </div>
+    </a>
+  {% empty %}
+    <p>No books found. Add some books first.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

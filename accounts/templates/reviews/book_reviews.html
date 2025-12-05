@@ -1,0 +1,308 @@
+{% extends "accounts/base_sidebar.html" %}
+{% block page_title %}Reviews – {{ book.title }}{% endblock %}
+
+{% block page_body %}
+
+<!-- keep only the review-specific layout here -->
+<!-- (I'm reusing the same CSS you already have, minus sidebar) -->
+
+<style>
+  .top-bar {
+    display:flex;
+    align-items:flex-start;
+    gap:18px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+
+  .book-cover-lg {
+    width:130px;
+    height:190px;
+    border-radius:12px;
+    object-fit:cover;
+    background:#f3f4f6;
+  }
+
+  .book-info h2 {
+    margin:0;
+    font-size:22px;
+  }
+
+  .book-info p {
+    margin:4px 0;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  .badge {
+    display:inline-block;
+    padding:4px 9px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:600;
+    background:rgba(255,138,0,0.09);
+    color:#8a4b00;
+    margin-top:6px;
+  }
+
+  .messages {
+    margin-bottom:12px;
+  }
+
+  .messages div {
+    padding:8px 10px;
+    border-radius:8px;
+    font-size:13px;
+    margin-bottom:6px;
+    background:#ecfdf5;
+    color:#166534;
+  }
+
+  .two-column {
+    display:grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap:20px;
+  }
+
+  @media (max-width: 900px) {
+    .two-column {
+      grid-template-columns:1fr;
+    }
+  }
+
+  .reviews-panel, .form-panel {
+    background:white;
+    border-radius:16px;
+    padding:16px 18px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.06);
+  }
+
+  .reviews-panel h3,
+  .form-panel h3 {
+    margin-top:0;
+    margin-bottom:10px;
+    font-size:16px;
+  }
+
+  .review-item {
+    border-bottom:1px solid rgba(0,0,0,0.05);
+    padding:10px 0;
+  }
+
+  .review-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .review-user {
+    font-size:13px;
+    font-weight:600;
+  }
+
+  .review-date {
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  .review-rating {
+    color:#f59e0b;
+    font-size:13px;
+  }
+
+  .review-comment {
+    margin-top:4px;
+    font-size:13px;
+  }
+
+  .review-empty {
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  .review-actions {
+    margin-top:4px;
+  }
+
+  .btn-delete {
+    border-radius:999px;
+    border:none;
+    padding:3px 8px;
+    cursor:pointer;
+    font-size:11px;
+    font-weight:600;
+    background:#fee2e2;
+    color:#b91c1c;
+  }
+
+  .btn-delete:hover {
+    background:#fecaca;
+  }
+
+  .form-group {
+    margin-bottom:10px;
+  }
+
+  .form-group label {
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--muted);
+    margin-bottom:3px;
+  }
+
+  .form-group select,
+  .form-group textarea {
+    width:100%;
+    box-sizing:border-box;
+    padding:7px 9px;
+    border-radius:8px;
+    border:1px solid rgba(0,0,0,0.12);
+    font-size:13px;
+    font-family:inherit;
+  }
+
+  .form-actions {
+    margin-top:8px;
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+  }
+
+  .btn-primary {
+    border-radius:999px;
+    border:none;
+    padding:7px 16px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    background:var(--bg);
+    color:white;
+    box-shadow:0 8px 20px rgba(255,138,0,0.35);
+  }
+
+  .btn-ghost {
+    border-radius:999px;
+    border:1px solid rgba(0,0,0,0.12);
+    padding:6px 14px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    background:white;
+  }
+</style>
+
+<div class="top-bar">
+  {% if book.cover_image %}
+    <img src="{{ book.cover_image }}" alt="{{ book.title }}" class="book-cover-lg">
+  {% else %}
+    <div class="book-cover-lg" style="display:flex;align-items:center;justify-content:center;font-size:40px;">
+      📚
+    </div>
+  {% endif %}
+
+  <div class="book-info">
+    <h2>{{ book.title }}</h2>
+    <p>
+      {{ book.author }}
+      {% if book.author and book.language %} • {% endif %}
+      {{ book.language }}
+    </p>
+    <span class="badge">
+      {{ reviews.count }} review{{ reviews.count|pluralize }}
+    </span>
+  </div>
+</div>
+
+{% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div>{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="two-column">
+
+  <!-- Reviews list -->
+  <div class="reviews-panel">
+    <h3>All Reviews</h3>
+
+    {% if reviews %}
+      {% for review in reviews %}
+        <div class="review-item">
+          <div class="review-header">
+            <div>
+              <div class="review-user">
+                {{ review.user.get_full_name|default:review.user.username }}
+              </div>
+              <div class="review-date">
+                {{ review.created_at|date:"d M Y H:i" }}
+                {% if review.updated_at > review.created_at %}
+                  • edited
+                {% endif %}
+              </div>
+            </div>
+            <div class="review-rating">
+              {% for i in "12345" %}
+                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="review-comment">
+            {{ review.comment }}
+          </div>
+
+          {% if review.user == request.user %}
+            <div class="review-actions">
+              <form method="post" style="margin:0;"
+                    onsubmit="return confirm('Delete your review?');">
+                {% csrf_token %}
+                <input type="hidden" name="delete_review" value="1">
+                <button type="submit" class="btn-delete">Delete</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="review-empty">
+        No reviews yet. Be the first to review this book!
+      </p>
+    {% endif %}
+  </div>
+
+  <!-- Add/Edit review form -->
+  <div class="form-panel">
+    {% if user_review %}
+      <h3>Edit Your Review</h3>
+    {% else %}
+      <h3>Write a Review</h3>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Rating</label>
+        {{ form.rating }}
+      </div>
+      <div class="form-group">
+        <label>Comment</label>
+        {{ form.comment }}
+      </div>
+
+      <div class="form-actions">
+        <a href="{% url 'reviews_books' %}" class="btn-ghost">Back to all books</a>
+        <button type="submit" class="btn-primary">
+          {% if user_review %}Update Review{% else %}Submit Review{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+{% endblock %}

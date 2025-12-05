@@ -1,0 +1,385 @@
+{% extends "accounts/base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+  .layout {
+    display:flex;
+    min-height:calc(100vh - 75px);
+  }
+
+  /* LEFT MENU */
+  .sidebar {
+    width:240px;
+    background:var(--card);
+    position:sticky;
+    top:75px;
+    padding:24px 0;
+    border-right:1px solid rgba(0,0,0,0.08);
+  }
+
+  .sidebar a {
+    display:block;
+    padding:14px 22px;
+    text-decoration:none;
+    font-weight:600;
+    color:var(--muted);
+    border-left:4px solid transparent;
+    transition:0.2s ease;
+    font-size:15px;
+  }
+
+  .sidebar a:hover {
+    background:rgba(255,138,0,0.08);
+    color:var(--orange-1);
+    border-left-color:var(--orange-1);
+  }
+
+  .sidebar a.active {
+    background:rgba(255,138,0,0.13);
+    color:#222;
+    border-left-color:var(--orange-1);
+  }
+
+  .dash-body {
+    flex:1;
+    padding:28px;
+  }
+
+  /* HEADER AREA IN DASHBOARD */
+  .dash-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:26px;
+  }
+
+  .dash-title-wrap h2 {
+    margin:0;
+    font-size:26px;
+    color:#222;
+  }
+
+  .dash-subtitle {
+    margin-top:6px;
+    font-size:14px;
+    color:var(--muted);
+  }
+
+  .dash-chip {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:rgba(255,138,0,0.08);
+    font-size:12px;
+    color:#8a4b00;
+    font-weight:600;
+  }
+
+  /* QUICK ACTIONS */
+  .quick-actions {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .btn-ghost, .btn-primary {
+    border-radius:999px;
+    border:1px solid rgba(0,0,0,0.08);
+    padding:8px 16px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    background:white;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    text-decoration:none;
+    color:#333;
+    transition:transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+
+  .btn-ghost:hover {
+    transform:translateY(-1px);
+    box-shadow:0 6px 16px rgba(0,0,0,0.08);
+    border-color:rgba(0,0,0,0.12);
+  }
+
+  .btn-primary {
+    background:var(--bg);
+    color:white;
+    border:none;
+    box-shadow:0 10px 25px rgba(255,138,0,0.35);
+  }
+
+  .btn-primary:hover {
+    transform:translateY(-1px) scale(1.01);
+    box-shadow:0 14px 30px rgba(255,138,0,0.45);
+  }
+
+  /* CARD GRID */
+  .cards {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:20px;
+    margin-bottom:32px;
+  }
+
+  @keyframes floatIn {
+    from {
+      opacity:0;
+      transform:translateY(18px) scale(0.98);
+    }
+    to {
+      opacity:1;
+      transform:translateY(0) scale(1);
+    }
+  }
+
+  .card-box {
+    background:white;
+    padding:20px 20px 22px;
+    border-radius:18px;
+    box-shadow:0px 10px 30px rgba(0,0,0,0.06);
+    position:relative;
+    overflow:hidden;
+    animation:floatIn 0.45s ease forwards;
+    transform-origin:top left;
+    transition:transform 0.22s ease, box-shadow 0.22s ease, translate 0.22s ease;
+  }
+
+  .card-box:nth-child(1) { animation-delay:0.02s; }
+  .card-box:nth-child(2) { animation-delay:0.07s; }
+  .card-box:nth-child(3) { animation-delay:0.12s; }
+  .card-box:nth-child(4) { animation-delay:0.17s; }
+
+  .card-box:hover {
+    transform:translateY(-6px) scale(1.01);
+    box-shadow:0px 16px 40px rgba(0,0,0,0.12);
+  }
+
+  .card-title-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:6px;
+  }
+
+  .card-title {
+    font-size:13px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    font-weight:700;
+  }
+
+  .card-pill {
+    font-size:11px;
+    padding:4px 9px;
+    border-radius:999px;
+    background:rgba(0,0,0,0.03);
+    color:var(--muted);
+    font-weight:600;
+  }
+
+  .card-value {
+    font-size:32px;
+    font-weight:700;
+    margin-top:4px;
+    color:#222;
+  }
+
+  .card-meta {
+    margin-top:4px;
+    font-size:12px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .trend-up {
+    color:#059669;
+    font-weight:600;
+  }
+
+  .card-accent-orb {
+    position:absolute;
+    right:-40px;
+    top:-40px;
+    width:120px;
+    height:120px;
+    background:var(--bg);
+    opacity:0.14;
+    filter:blur(1px);
+    border-radius:999px;
+  }
+
+  .card-accent-bar {
+    position:absolute;
+    left:18px;
+    bottom:12px;
+    width:60%;
+    height:4px;
+    border-radius:999px;
+    background:var(--bg);
+    opacity:0.9;
+  }
+
+  /* RECENT ACTIVITY BOX */
+  .panel {
+    background:white;
+    border-radius:16px;
+    padding:18px 20px;
+    box-shadow:0px 6px 20px rgba(0,0,0,0.06);
+  }
+
+  .panel-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+
+  .panel-header h3 {
+    margin:0;
+    font-size:16px;
+  }
+
+  .panel-tag {
+    font-size:11px;
+    padding:4px 8px;
+    border-radius:999px;
+    background:rgba(255,138,0,0.09);
+    color:#8a4b00;
+    font-weight:600;
+  }
+
+  .empty-state {
+    font-size:14px;
+    color:var(--muted);
+    margin-top:6px;
+  }
+
+  .empty-state span {
+    font-weight:600;
+    color:#444;
+  }
+</style>
+
+<div class="layout">
+
+  <!-- Left Sidebar Menu -->
+  <div class="sidebar">
+    <a href="{% url 'dashboard' %}" class="active">📊 Dashboard</a>
+    <a href="{% url 'books_list' %}">📚 Books</a>
+    <a href="{% url 'reviews_books' %}">⭐ Reviews</a>
+    <a href="#">👤 Users</a>
+    <a href="#">⚙ Settings</a>
+  </div>
+
+  <!-- Main Dashboard Body -->
+  <div class="dash-body">
+
+    <!-- Top header -->
+    <div class="dash-header">
+      <div class="dash-title-wrap">
+        <h2>Welcome back, {{ user.username|default:"Librarian" }}</h2>
+        <div class="dash-subtitle">
+          Here's a quick glance at your <span style="font-weight:600;">library activity</span> today.
+        </div>
+      </div>
+
+      <div>
+        <div class="dash-chip">
+          🔄 Live overview
+          <span style="opacity:0.7;">•</span>
+          <span style="font-weight:500;">Updated just now</span>
+        </div>
+        <div class="quick-actions" style="margin-top:10px;">
+          <a href="{% url 'books_list' %}?add=yes" class="btn-ghost">➕ Add Book</a>
+          <a href="{% url 'reviews_books' %}" class="btn-primary">⭐ Manage Reviews</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animated Cards -->
+    <div class="cards">
+
+      <div class="card-box">
+        <div class="card-accent-orb"></div>
+        <div class="card-title-row">
+          <div class="card-title">Total Books</div>
+          <div class="card-pill">Collection</div>
+        </div>
+        <div class="card-value">{{ total_books|default:"0" }}</div>
+  <div class="card-meta">
+    <span>Eng: {{ english_count|default:"0" }}</span>
+    &nbsp;•&nbsp;
+    <span>Mal: {{ malayalam_count|default:"0" }}</span>
+    &nbsp;•&nbsp;
+    <span>Hin: {{ hindi_count|default:"0" }}</span>
+  </div>
+        <div class="card-accent-bar"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-accent-orb"></div>
+        <div class="card-title-row">
+          <div class="card-title">Reviews</div>
+          <div class="card-pill">Engagement</div>
+        </div>
+        <div class="card-value">{{ total_reviews|default:"0" }}</div>
+        <div class="card-meta">
+          Community feedback on your books
+        </div>
+        <div class="card-accent-bar"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-accent-orb"></div>
+        <div class="card-title-row">
+          <div class="card-title">Active Readers</div>
+          <div class="card-pill">Users</div>
+        </div>
+        <div class="card-value">{{ active_readers|default:"0" }}</div>
+        <div class="card-meta">
+          Users who have written at least one review
+        </div>
+        <div class="card-accent-bar"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-accent-orb"></div>
+        <div class="card-title-row">
+          <div class="card-title">Pending Reads</div>
+          <div class="card-pill">To Finish</div>
+        </div>
+        <div class="card-value">{{ pending_reads|default:"0" }}</div>
+        <div class="card-meta">
+          Books not completed yet (Not started / Reading)
+        </div>
+        <div class="card-accent-bar"></div>
+      </div>
+
+    </div>
+
+    <!-- Recent Activity Panel (you can later hook this to real data) -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Recent Activity</h3>
+        <span class="panel-tag">Timeline</span>
+      </div>
+      <p class="empty-state">
+        No activity yet. <span>Add a book</span> or <span>write a review</span> to see updates here.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
