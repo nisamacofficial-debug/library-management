@@ -14,10 +14,14 @@ Although this is the initial version, the project is already stable and fully us
 
 2. Overall Book Status
 <img width="600" height="300" alt="image" src="https://github.com/user-attachments/assets/20fa7b86-277f-49ec-972a-77f186589dcf" />
+</br>
 3. Manage Books
 <img width="900" height="400" alt="image" src="https://github.com/user-attachments/assets/cb81dafc-f1ee-4d72-851e-532df13aa961" />
+</br>
+
 4. Review Books
 <img width="900" height="400" alt="image" src="https://github.com/user-attachments/assets/a875e8b7-eb6a-4eec-ad9e-817e7d262031" />
+</br>
 ⚙️ Dependencies
 
 This project requires:
